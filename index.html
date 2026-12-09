@@ -389,18 +389,16 @@
   </section>
 
   <!-- DESAIN CANVA ASLI -->
-  <div class="video-hint" id="videoHint" hidden>
-  <div class="video-hint-box">
-    <strong>Perhatian</strong>
-    <p>
-      Ada video di undangan ini. Silakan tekan tombol
-      <b>▶ Play</b> pada video untuk memutarnya.
-    </p>
-    <button type="button" id="closeVideoHint">Mengerti</button>
-  </div>
-</div>
   <main class="invitation" id="invitation">
-
+<div style="
+  padding: 10px;
+  background: #fbf4eb;
+  color: #70252d;
+  text-align: center;
+  font: 12px Arial, sans-serif;
+">
+  ▶ Ada video di undangan ini. Ketuk untuk memutar.
+</div>
 
 <div class="canva-embed">
 <iframe
@@ -512,8 +510,6 @@ document.getElementById("openInvitation")
   toolbar.hidden = false;
 
   playBackgroundMusic();
-
-  document.getElementById("videoHint").hidden = false;
 });
   document.getElementById("closeVideoHint")
 .addEventListener("click", () => {
