@@ -1,621 +1,92 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf4eb">
-  <title>Undangan Pernikahan Wahyuningsih &amp; Riyanto</title>
+/* PENGATURAN NAMA PENGANTIN */
+const CONFIG = {
+  brideName: "Wahyuningsih",
+  groomName: "Riyanto"
+};
 
-  <style>
-    :root {
-      --wine: #70252d;
-      --wine-dark: #4e171f;
-      --cream: #fbf4eb;
-      --gold: #bd9864;
-      --text: #5a3a38;
+/* NAMA PENERIMA */
+const params = new URLSearchParams(window.location.search);
+const recipient = params.get("to") || "Tamu Undangan";
+
+document.title =
+  `Undangan Pernikahan ${CONFIG.brideName} & ${CONFIG.groomName}`;
+
+document.getElementById("coupleName").textContent =
+  `${CONFIG.brideName} & ${CONFIG.groomName}`;
+
+document.getElementById("recipientName").textContent = recipient;
+
+/* ELEMEN WEBSITE */
+const welcome = document.getElementById("welcome");
+const invitation = document.getElementById("invitation");
+const canvaFrame = document.getElementById("canvaFrame");
+const audio = document.getElementById("backgroundMusic");
+const musicButton = document.getElementById("musicButton");
+const toolbar = document.getElementById("toolbar");
+
+const CANVA_URL =
+  "https://www.canva.com/design/DAHdHnYJpow/7-lxCerTm8VauMdTZ1gEhQ/view?embed";
+
+/* TOMBOL BUKA UNDANGAN */
+document.getElementById("openInvitation")
+.addEventListener("click", () => {
+
+  // Mulai musik langsung dari interaksi pengguna.
+  const musicPromise = audio.play();
+
+  // Hilangkan halaman pembuka.
+  welcome.classList.add("is-hidden");
+
+  // Tampilkan desain Canva.
+  invitation.classList.add("is-visible");
+
+  // Mulai memuat Canva setelah tombol ditekan.
+  canvaFrame.src = CANVA_URL;
+
+  // Tampilkan tombol kontrol musik.
+  toolbar.hidden = false;
+
+  // Periksa apakah musik berhasil diputar.
+  musicPromise.then(() => {
+    setMusicButton(true);
+  }).catch(() => {
+    setMusicButton(false);
+  });
+
+});
+
+/* STATUS TOMBOL MUSIK */
+function setMusicButton(playing) {
+  musicButton.textContent = playing
+    ? "♫ Matikan Musik"
+    : "♫ Putar Musik";
+
+  musicButton.setAttribute(
+    "aria-pressed",
+    String(playing)
+  );
+}
+
+/* KONTROL MUSIK */
+musicButton.addEventListener("click", async () => {
+
+  if (audio.paused) {
+    try {
+      await audio.play();
+      setMusicButton(true);
+    } catch (error) {
+      musicButton.textContent = "Musik belum tersedia";
     }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      min-height: 100%;
-    }
-
-    body {
-      background: var(--cream);
-      color: var(--text);
-      font-family: Georgia, "Times New Roman", serif;
-    }
-
-    /* HALAMAN PEMBUKA */
-    .welcome {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background:
-        radial-gradient(ellipse at top, rgba(255,255,255,.68), transparent 60%),
-        linear-gradient(145deg, #fbf4eb, #ead9c8);
-      text-align: center;
-      opacity: 1;
-      visibility: visible;
-      transition: opacity .55s ease, visibility .55s ease;
-    }
-
-    .welcome.is-hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .welcome-card {
-      width: min(100%, 440px);
-      padding: 42px 25px;
-      border: 1px solid rgba(166,126,79,.55);
-      outline: 1px solid rgba(166,126,79,.22);
-      outline-offset: 7px;
-      background: rgba(255,251,245,.9);
-      box-shadow: 0 18px 55px rgba(75,38,32,.12);
-    }
-
-    .ornament {
-      color: var(--gold);
-      font-size: 30px;
-      margin-bottom: 12px;
-    }
-
-    .eyebrow {
-      margin: 0 0 14px;
-      color: #9a784c;
-      font: 10px/1.7 Arial, sans-serif;
-      letter-spacing: .25em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      color: var(--wine);
-      font-size: clamp(35px, 9vw, 52px);
-      font-weight: 400;
-      line-height: 1.1;
-    }
-
-    .rule {
-      width: 72px;
-      height: 1px;
-      margin: 23px auto;
-      background: var(--gold);
-    }
-
-    .to-label {
-      margin: 0 0 7px;
-      color: #887568;
-      font: 10px Arial, sans-serif;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-    }
-
-    .recipient {
-      min-height: 30px;
-      margin: 0;
-      color: var(--wine-dark);
-      font-size: 22px;
-      overflow-wrap: anywhere;
-    }
-
-    .intro {
-      max-width: 330px;
-      margin: 22px auto 25px;
-      color: #806c60;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .open-button {
-      border: 0;
-      border-radius: 2px;
-      padding: 14px 25px;
-      color: #fffaf3;
-      background: var(--wine);
-      box-shadow: 0 7px 18px rgba(78,23,31,.18);
-      font: 11px Arial, sans-serif;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .open-button:hover {
-      background: var(--wine-dark);
-    }
-
-    .hint {
-      margin: 16px 0 0;
-      color: #9a887c;
-      font: 10px/1.6 Arial, sans-serif;
-    }
-
-    /* VIDEO PEMBUKA */
-    .video-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: #000;
-    }
-
-    .video-screen.is-visible {
-      display: flex;
-    }
-
-    .video-screen video {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
-    }
-
-    .skip-video {
-      position: absolute;
-      top: 18px;
-      right: 15px;
-      z-index: 2;
-      border: 1px solid rgba(255,255,255,.5);
-      border-radius: 24px;
-      padding: 11px 17px;
-      color: white;
-      background: rgba(0,0,0,.55);
-      font: 12px Arial, sans-serif;
-      cursor: pointer;
-    }
-
-    .video-message {
-      position: absolute;
-      bottom: 15px;
-      left: 15px;
-      right: 15px;
-      color: white;
-      font: 12px Arial, sans-serif;
-      text-align: center;
-      text-shadow: 0 1px 4px #000;
-      pointer-events: none;
-    }
-
-    /* HALAMAN CANVA */
-    .invitation {
-      display: none;
-    }
-
-    .invitation.is-visible {
-      display: block;
-    }
-
-    .canva-embed {
-      position: relative;
-      width: 100%;
-      height: 0;
-      padding-top: 1783.6018%;
-      margin: 0;
-      overflow: hidden;
-      background: #fff;
-      box-shadow: 0 2px 8px rgba(63,69,81,.16);
-    }
-
-    .canva-embed iframe {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      margin: 0;
-      padding: 0;
-      background: #fff;
-    }
-
-    .loading-note {
-      padding: 15px 18px;
-      color: #705e52;
-      background: #fff8ed;
-      font: 12px/1.6 Arial, sans-serif;
-      text-align: center;
-    }
-
-    .canva-link {
-      display: block;
-      margin: 12px 16px 24px;
-      color: var(--wine);
-      font: 12px Arial, sans-serif;
-      text-align: center;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* TOMBOL MUSIK */
-    .toolbar {
-      position: fixed;
-      z-index: 10;
-      right: 14px;
-      bottom: 14px;
-    }
-
-    .toolbar[hidden] {
-      display: none;
-    }
-
-    .music-button {
-      min-height: 42px;
-      border: 1px solid rgba(255,255,255,.35);
-      border-radius: 24px;
-      padding: 0 16px;
-      color: #fffaf3;
-      background: var(--wine);
-      box-shadow: 0 5px 18px rgba(45,20,20,.2);
-      font: 11px Arial, sans-serif;
-      cursor: pointer;
-    }
-
-    .music-button:hover {
-      background: var(--wine-dark);
-    }
-
-    @media (max-width: 520px) {
-      .welcome-card {
-        padding: 36px 20px;
-      }
-
-      .toolbar {
-        right: 10px;
-        bottom: 10px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-
-  <!-- HALAMAN PEMBUKA -->
-  <section class="welcome" id="welcome">
-    <div class="welcome-card">
-      <div class="ornament">❧</div>
-      <p class="eyebrow">The Wedding Of</p>
-
-      <h1 id="coupleName">
-        Wahyuningsih &amp; Riyanto
-      </h1>
-
-      <div class="rule"></div>
-
-      <p class="to-label">Kepada Yth.</p>
-
-      <p class="recipient" id="recipientName">
-        Tamu Undangan
-      </p>
-
-      <p class="intro">
-        Dengan penuh sukacita, kami mengundang Anda
-        untuk membuka undangan pernikahan kami.
-      </p>
-
-      <button
-        class="open-button"
-        id="openInvitation"
-        type="button">
-        Buka Undangan
-      </button>
-
-      <p class="hint">
-        Mohon maaf apabila terdapat kesalahan
-        penulisan nama atau gelar.
-      </p>
-    </div>
-  </section>
-
-
-  <!-- VIDEO PEMBUKA -->
-  <section class="video-screen" id="videoScreen">
-
-    <button
-      class="skip-video"
-      id="skipVideo"
-      type="button">
-      Lewati Video
-    </button>
-
-    <video
-      id="openingVideo"
-      playsinline
-      preload="auto">
-
-      <source
-        src="opening-video.mp4"
-        type="video/mp4">
-
-      Browser tidak mendukung pemutaran video.
-    </video>
-
-    <p class="video-message" id="videoMessage">
-      Video pembuka sedang diputar...
-    </p>
-
-  </section>
-
-
-  <!-- DESAIN CANVA ASLI -->
-  <main class="invitation" id="invitation">
-
-    <div class="canva-embed">
-      <iframe
-        id="canvaFrame"
-        title="The Wedding of Wahyuningsih & Riyanto"
-        loading="eager"
-        allow="fullscreen; autoplay"
-        allowfullscreen>
-      </iframe>
-    </div>
-
-    <div class="loading-note" id="loadingNote">
-      Memuat undangan Canva...
-    </div>
-
-    <a
-      class="canva-link"
-      href="https://www.canva.com/design/DAHdHnYJpow/7-lxCerTm8VauMdTZ1gEhQ/view"
-      target="_blank"
-      rel="noopener">
-      Buka undangan langsung di Canva ↗
-    </a>
-
-  </main>
-
-
-  <!-- TOMBOL MUSIK -->
-  <div class="toolbar" id="toolbar" hidden>
-
-    <button
-      class="music-button"
-      id="musicButton"
-      type="button"
-      aria-pressed="false">
-      ♫ Putar Musik
-    </button>
-
-  </div>
-
-  <audio
-    id="backgroundMusic"
-    src="music.mp3"
-    loop
-    preload="none">
-  </audio>
-
-
-  <script>
-
-    /* PENGATURAN NAMA PENGANTIN */
-
-    const CONFIG = {
-      brideName: "Wahyuningsih",
-      groomName: "Riyanto"
-    };
-
-
-    /* NAMA PENERIMA UNDANGAN */
-
-    const params = new URLSearchParams(
-      window.location.search
-    );
-
-    const recipient =
-      params.get("to") || "Tamu Undangan";
-
-    document.title =
-      `Undangan Pernikahan ${CONFIG.brideName} & ${CONFIG.groomName}`;
-
-    document.getElementById("coupleName").textContent =
-      `${CONFIG.brideName} & ${CONFIG.groomName}`;
-
-    document.getElementById("recipientName").textContent =
-      recipient;
-
-
-    /* ELEMEN WEBSITE */
-
-    const welcome =
-      document.getElementById("welcome");
-
-    const videoScreen =
-      document.getElementById("videoScreen");
-
-    const video =
-      document.getElementById("openingVideo");
-
-    const invitation =
-      document.getElementById("invitation");
-
-    const canvaFrame =
-      document.getElementById("canvaFrame");
-
-    const audio =
-      document.getElementById("backgroundMusic");
-
-    const musicButton =
-      document.getElementById("musicButton");
-
-    const toolbar =
-      document.getElementById("toolbar");
-
-    let invitationOpened = false;
-
-
-    /* LINK CANVA */
-
-    const CANVA_URL =
-      "https://www.canva.com/design/DAHdHnYJpow/7-lxCerTm8VauMdTZ1gEhQ/view?embed";
-
-
-    /* TOMBOL BUKA UNDANGAN */
-
-    document
-      .getElementById("openInvitation")
-      .addEventListener("click", async () => {
-
-        welcome.classList.add("is-hidden");
-
-        videoScreen.classList.add("is-visible");
-
-        document.getElementById("videoMessage").textContent =
-          "Video pembuka sedang diputar...";
-
-        video.currentTime = 0;
-
-        try {
-          await video.play();
-
-        } catch (error) {
-
-          document.getElementById("videoMessage").textContent =
-            "Video tidak dapat diputar. Silakan tekan Lewati Video.";
-
-        }
-
-      });
-
-
-    /* VIDEO SELESAI */
-
-    video.addEventListener("ended", () => {
-      showInvitation();
-    });
-
-
-    /* JIKA VIDEO GAGAL DIMUAT */
-
-    video.addEventListener("error", () => {
-
-      document.getElementById("videoMessage").textContent =
-        "Video gagal dimuat. Tekan Lewati Video untuk melanjutkan.";
-
-    });
-
-
-    /* TAMPILKAN UNDANGAN CANVA */
-
-    function showInvitation() {
-
-      if (invitationOpened) return;
-
-      invitationOpened = true;
-
-      video.pause();
-
-      videoScreen.classList.remove("is-visible");
-
-      invitation.classList.add("is-visible");
-
-      // Muat desain Canva setelah video selesai.
-      canvaFrame.src = CANVA_URL;
-
-      toolbar.hidden = false;
-
-      // Mulai musik setelah video selesai.
-      playMusic();
-
-    }
-
-
-    /* TOMBOL LEWATI VIDEO */
-
-    document
-      .getElementById("skipVideo")
-      .addEventListener("click", () => {
-
-        showInvitation();
-
-      });
-
-
-    /* MUSIK LATAR */
-
-    async function playMusic() {
-
-      try {
-
-        await audio.play();
-
-        setMusicButton(true);
-
-      } catch (error) {
-
-        setMusicButton(false);
-
-      }
-
-    }
-
-
-    /* STATUS TOMBOL MUSIK */
-
-    function setMusicButton(playing) {
-
-      musicButton.textContent = playing
-        ? "♫ Matikan Musik"
-        : "♫ Putar Musik";
-
-      musicButton.setAttribute(
-        "aria-pressed",
-        String(playing)
-      );
-
-    }
-
-
-    /* KONTROL MUSIK MANUAL */
-
-    musicButton.addEventListener("click", async () => {
-
-      if (audio.paused) {
-
-        try {
-
-          await audio.play();
-
-          setMusicButton(true);
-
-        } catch (error) {
-
-          musicButton.textContent =
-            "Musik tidak tersedia";
-
-        }
-
-      } else {
-
-        audio.pause();
-
-        setMusicButton(false);
-
-      }
-
-    });
-
-
-    /* STATUS PEMUATAN CANVA */
-
-    canvaFrame.addEventListener("load", () => {
-
-      document.getElementById("loadingNote").textContent =
-        "Undangan pernikahan Wahyuningsih & Riyanto";
-
-    });
-
-  </script>
-
-</body>
-</html>
+  } else {
+    audio.pause();
+    setMusicButton(false);
+  }
+
+});
+
+/* STATUS PEMUATAN CANVA */
+canvaFrame.addEventListener("load", () => {
+  document.getElementById("loadingNote").textContent =
+    "Undangan pernikahan Wahyuningsih & Riyanto";
+});
