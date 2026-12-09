@@ -514,7 +514,12 @@ document.getElementById("openInvitation")
 
 /* DETEKSI MUSIK MULAI DIPUTAR */
 
+
 audio.addEventListener("playing", () => {
+  // Reset penghitung setiap musik berhasil berjalan.
+  resumeAttempts = 0;
+
+  // Perbarui status tombol musik.
   setMusicButton(true);
 });
 
