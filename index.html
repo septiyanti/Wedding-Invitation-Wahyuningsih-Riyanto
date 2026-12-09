@@ -465,7 +465,7 @@ const audio = document.getElementById("backgroundMusic");
 const musicButton = document.getElementById("musicButton");
 const toolbar = document.getElementById("toolbar");
 let musicRequested = false;
-let resumeAttempts = 0;
+let resumeTimer = null;
 
 const CANVA_URL =
   "https://www.canva.com/design/DAHdHnYJpow/7-lxCerTm8VauMdTZ1gEhQ/view?embed";
@@ -512,40 +512,45 @@ document.getElementById("openInvitation")
   playBackgroundMusic();
 });
 
-/* DETEKSI MUSIK MULAI DIPUTAR */
 
+/* DETEKSI STATUS MUSIK */
 
 audio.addEventListener("playing", () => {
-  // Reset penghitung setiap musik berhasil berjalan.
-  resumeAttempts = 0;
+  if (resumeTimer) {
+    clearTimeout(resumeTimer);
+    resumeTimer = null;
+  }
 
-  // Perbarui status tombol musik.
   setMusicButton(true);
 });
 
-/* JIKA MUSIK BERHENTI SECARA OTOMATIS */
+/* PEMULIHAN MUSIK TANPA BATAS DUA PERCOBAAN */
 
 audio.addEventListener("pause", () => {
-
   setMusicButton(false);
 
   // Jangan hidupkan kembali jika tamu sengaja mematikan musik.
   if (!musicRequested) return;
 
-  // Batasi percobaan agar tidak terjadi pengulangan tanpa henti.
-  if (resumeAttempts >= 2) return;
+  if (resumeTimer) {
+    clearTimeout(resumeTimer);
+  }
 
-  resumeAttempts++;
+  resumeTimer = window.setTimeout(async () => {
+    resumeTimer = null;
 
-  window.setTimeout(() => {
+    if (!musicRequested || !audio.paused) return;
 
-    if (musicRequested && audio.paused) {
-      playBackgroundMusic();
+    try {
+      await audio.play();
+      setMusicButton(true);
+    } catch (error) {
+      setMusicButton(false);
+      console.warn("Browser menolak pemutaran ulang:", error);
     }
-
-  }, 500);
-
+  }, 300);
 });
+
 
 /* TOMBOL MUSIK MANUAL */
 
@@ -564,7 +569,6 @@ musicButton.addEventListener("click", () => {
 
     // Tamu ingin menyalakan musik kembali.
     musicRequested = true;
-    resumeAttempts = 0;
 
     playBackgroundMusic();
 
