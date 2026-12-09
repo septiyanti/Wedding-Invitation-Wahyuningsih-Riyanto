@@ -8,6 +8,49 @@
   <title>Undangan Pernikahan Wahyuningsih &amp; Riyanto</title>
 
   <style>
+    .video-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.video-hint-box {
+  width: min(100%, 360px);
+  padding: 20px 18px;
+  border-radius: 14px;
+  background: #fffaf5;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18);
+  text-align: center;
+  color: #5a3a38;
+  font-family: Arial, sans-serif;
+}
+
+.video-hint-box strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #70252d;
+  font-size: 18px;
+}
+
+.video-hint-box p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.video-hint-box button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: #70252d;
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+}
     :root {
       --wine: #70252d;
       --wine-dark: #4e171f;
@@ -346,6 +389,16 @@
   </section>
 
   <!-- DESAIN CANVA ASLI -->
+  <div class="video-hint" id="videoHint" hidden>
+  <div class="video-hint-box">
+    <strong>Perhatian</strong>
+    <p>
+      Ada video di undangan ini. Silakan tekan tombol
+      <b>▶ Play</b> pada video untuk memutarnya.
+    </p>
+    <button type="button" id="closeVideoHint">Mengerti</button>
+  </div>
+</div>
   <main class="invitation" id="invitation">
 
 
@@ -454,16 +507,17 @@ document.getElementById("openInvitation")
   resumeAttempts = 0;
 
   welcome.classList.add("is-hidden");
-
   invitation.classList.add("is-visible");
-
   canvaFrame.src = CANVA_URL;
-
   toolbar.hidden = false;
 
-  // Musik langsung dimulai setelah klik.
   playBackgroundMusic();
 
+  document.getElementById("videoHint").hidden = false;
+});
+  document.getElementById("closeVideoHint")
+.addEventListener("click", () => {
+  document.getElementById("videoHint").hidden = true;
 });
 
 /* DETEKSI MUSIK MULAI DIPUTAR */
