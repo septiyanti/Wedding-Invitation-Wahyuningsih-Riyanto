@@ -394,210 +394,99 @@
 
   <script>
 
-    /* PENGATURAN NAMA PENGANTIN */
+   
+/* PENGATURAN NAMA PENGANTIN */
+const CONFIG = {
+  brideName: "Wahyuningsih",
+  groomName: "Riyanto"
+};
 
-    const CONFIG = {
-      brideName: "Wahyuningsih",
-      groomName: "Riyanto"
-    };
+/* NAMA PENERIMA */
+const params = new URLSearchParams(window.location.search);
+const recipient = params.get("to") || "Tamu Undangan";
 
-    /* NAMA PENERIMA UNDANGAN */
+document.title =
+  `Undangan Pernikahan ${CONFIG.brideName} & ${CONFIG.groomName}`;
 
-    const params = new URLSearchParams(
-      window.location.search
-    );
+document.getElementById("coupleName").textContent =
+  `${CONFIG.brideName} & ${CONFIG.groomName}`;
 
-    const recipient =
-      params.get("to") || "Tamu Undangan";
+document.getElementById("recipientName").textContent = recipient;
 
-    document.title =
-      `Undangan Pernikahan ${CONFIG.brideName} & ${CONFIG.groomName}`;
+/* ELEMEN WEBSITE */
+const welcome = document.getElementById("welcome");
+const invitation = document.getElementById("invitation");
+const canvaFrame = document.getElementById("canvaFrame");
+const audio = document.getElementById("backgroundMusic");
+const musicButton = document.getElementById("musicButton");
+const toolbar = document.getElementById("toolbar");
 
-    document.getElementById("coupleName").textContent =
-      `${CONFIG.brideName} & ${CONFIG.groomName}`;
+const CANVA_URL =
+  "https://www.canva.com/design/DAHdHnYJpow/7-lxCerTm8VauMdTZ1gEhQ/view?embed";
 
-    document.getElementById("recipientName").textContent =
-      recipient;
+/* TOMBOL BUKA UNDANGAN */
+document.getElementById("openInvitation")
+.addEventListener("click", () => {
 
-    /* ELEMEN WEBSITE */
+  // Mulai musik langsung dari interaksi pengguna.
+  const musicPromise = audio.play();
 
-    const welcome =
-      document.getElementById("welcome");
+  // Hilangkan halaman pembuka.
+  welcome.classList.add("is-hidden");
 
-    const videoScreen =
-      document.getElementById("videoScreen");
+  // Tampilkan desain Canva.
+  invitation.classList.add("is-visible");
 
-    const video =
-      document.getElementById("openingVideo");
+  // Mulai memuat Canva setelah tombol ditekan.
+  canvaFrame.src = CANVA_URL;
 
-    const invitation =
-      document.getElementById("invitation");
+  // Tampilkan tombol kontrol musik.
+  toolbar.hidden = false;
 
-    const canvaFrame =
-      document.getElementById("canvaFrame");
+  // Periksa apakah musik berhasil diputar.
+  musicPromise.then(() => {
+    setMusicButton(true);
+  }).catch(() => {
+    setMusicButton(false);
+  });
 
-    const audio =
-      document.getElementById("backgroundMusic");
+});
 
-    const musicButton =
-      document.getElementById("musicButton");
+/* STATUS TOMBOL MUSIK */
+function setMusicButton(playing) {
+  musicButton.textContent = playing
+    ? "♫ Matikan Musik"
+    : "♫ Putar Musik";
 
-    const toolbar =
-      document.getElementById("toolbar");
+  musicButton.setAttribute(
+    "aria-pressed",
+    String(playing)
+  );
+}
 
-    let invitationOpened = false;
+/* KONTROL MUSIK */
+musicButton.addEventListener("click", async () => {
 
-    /* LINK CANVA */
-
-    const CANVA_URL =
-      "https://www.canva.com/design/DAHdHnYJpow/7-lxCerTm8VauMdTZ1gEhQ/view?embed";
-
-    /* TOMBOL BUKA UNDANGAN */
-
-    document
-      .getElementById("openInvitation")
-      .addEventListener("click", async () => {
-
-        welcome.classList.add("is-hidden");
-
-        videoScreen.classList.add("is-visible");
-
-        document.getElementById("videoMessage").textContent =
-          "Video pembuka sedang diputar...";
-
-        video.currentTime = 0;
-
-        try {
-          await video.play();
-
-        } catch (error) {
-
-          document.getElementById("videoMessage").textContent =
-            "Video tidak dapat diputar. Silakan tekan Lewati Video.";
-
-        }
-
-      });
-
-    /* VIDEO SELESAI */
-
-    video.addEventListener("ended", () => {
-      showInvitation();
-    });
-
-    /* JIKA VIDEO GAGAL DIMUAT */
-
-    video.addEventListener("error", () => {
-
-      document.getElementById("videoMessage").textContent =
-        "Video gagal dimuat. Tekan Lewati Video untuk melanjutkan.";
-
-    });
-
-    /* TAMPILKAN UNDANGAN CANVA */
-
-    function showInvitation() {
-
-      if (invitationOpened) return;
-
-      invitationOpened = true;
-
-      video.pause();
-
-      videoScreen.classList.remove("is-visible");
-
-      invitation.classList.add("is-visible");
-
-      // Muat desain Canva setelah video selesai.
-      canvaFrame.src = CANVA_URL;
-
-      toolbar.hidden = false;
-
-      // Mulai musik setelah video selesai.
-      playMusic();
-
+  if (audio.paused) {
+    try {
+      await audio.play();
+      setMusicButton(true);
+    } catch (error) {
+      musicButton.textContent = "Musik belum tersedia";
     }
+  } else {
+    audio.pause();
+    setMusicButton(false);
+  }
 
-    /* TOMBOL LEWATI VIDEO */
+});
 
-    document
-      .getElementById("skipVideo")
-      .addEventListener("click", () => {
+/* STATUS PEMUATAN CANVA */
+canvaFrame.addEventListener("load", () => {
+  document.getElementById("loadingNote").textContent =
+    "Undangan pernikahan Wahyuningsih & Riyanto";
+});
 
-        showInvitation();
-
-      });
-
-    /* MUSIK LATAR */
-
-    async function playMusic() {
-
-      try {
-
-        await audio.play();
-
-        setMusicButton(true);
-
-      } catch (error) {
-
-        setMusicButton(false);
-
-      }
-
-    }
-
-    /* STATUS TOMBOL MUSIK */
-
-    function setMusicButton(playing) {
-
-      musicButton.textContent = playing
-        ? "♫ Matikan Musik"
-        : "♫ Putar Musik";
-
-      musicButton.setAttribute(
-        "aria-pressed",
-        String(playing)
-      );
-
-    }
-
-    /* KONTROL MUSIK MANUAL */
-
-    musicButton.addEventListener("click", async () => {
-
-      if (audio.paused) {
-
-        try {
-
-          await audio.play();
-
-          setMusicButton(true);
-
-        } catch (error) {
-
-          musicButton.textContent =
-            "Musik tidak tersedia";
-
-        }
-
-      } else {
-
-        audio.pause();
-
-        setMusicButton(false);
-
-      }
-
-    });
-
-    /* STATUS PEMUATAN CANVA */
-
-    canvaFrame.addEventListener("load", () => {
-
-      document.getElementById("loadingNote").textContent =
-        "Undangan pernikahan Wahyuningsih & Riyanto";
-
-    });
 
   </script>
 
